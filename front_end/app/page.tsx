@@ -1,9 +1,10 @@
 "use client"
 import { useState } from 'react';
 import { Plus, Trash2, Check } from 'lucide-react';
+import AITaskGenerator from '../components/AITaskGenerator';
 
 export default function TodoApp() {
-  const [tasks, setTasks] = useState([]);
+  const [tasks, setTasks] = useState<Array<{id: number, text: string, completed: boolean}>>([]);
   const [inputValue, setInputValue] = useState('');
 
   const addTask = () => {
@@ -17,20 +18,29 @@ export default function TodoApp() {
     }
   };
 
-  const toggleTask = (id) => {
+  const toggleTask = (id: number) => {
     setTasks(tasks.map(task => 
       task.id === id ? { ...task, completed: !task.completed } : task
     ));
   };
 
-  const deleteTask = (id) => {
+  const deleteTask = (id: number) => {
     setTasks(tasks.filter(task => task.id !== id));
   };
 
-  const handleKeyPress = (e) => {
+  const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
       addTask();
     }
+  };
+
+  const handleTasksGenerated = (newTasks: string[]) => {
+    const taskObjects = newTasks.map((text, index) => ({
+      id: Date.now() + index,
+      text,
+      completed: false
+    }));
+    setTasks(prev => [...prev, ...taskObjects]);
   };
 
   return (
@@ -39,9 +49,9 @@ export default function TodoApp() {
         <h1 className="text-2xl font-bold text-gray-800 mb-6 text-center">
           My To-Do List
         </h1>
-        
+
         {/* Add Task Input */}
-        <div className="flex gap-2 mb-6">
+        <div className="flex gap-2 mb-4">
           <input
             type="text"
             value={inputValue}
@@ -58,11 +68,14 @@ export default function TodoApp() {
           </button>
         </div>
 
+        {/* AI Task Generator Component */}
+        <AITaskGenerator onTasksGenerated={handleTasksGenerated} />
+
         {/* Task List */}
         <div className="space-y-2">
           {tasks.length === 0 ? (
             <p className="text-gray-500 text-center py-8">
-              No tasks yet. Add one above!
+              No tasks yet. Add one above or generate with AI!
             </p>
           ) : (
             tasks.map(task => (
@@ -84,7 +97,7 @@ export default function TodoApp() {
                 >
                   {task.completed && <Check size={14} />}
                 </button>
-                
+
                 <span
                   className={`flex-1 ${
                     task.completed 
@@ -94,7 +107,7 @@ export default function TodoApp() {
                 >
                   {task.text}
                 </span>
-                
+
                 <button
                   onClick={() => deleteTask(task.id)}
                   className="text-red-500 hover:text-red-600 p-1 transition-colors"
